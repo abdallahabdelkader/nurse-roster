@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدول ورديات التمريض — قسم داخلي</title>
+<meta name="description" content="أداة لعمل جدول ورديات التمريض الأسبوعي: تغطية كل الورديات، توزيع عادل للورديات الليلية، وأيام راحة لكل ممرضة.">
+<meta name="theme-color" content="#0d5f52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d5f52'/%3E%3Cpath d='M28 14h8v14h14v8H36v14h-8V36H14v-8h14z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26"><path d="M10.5 3h3v7.5H21v3h-7.5V21h-3v-7.5H3v-3h7.5z" fill="currentColor"/></svg>
+      </span>
+      <div>
+        <h1>جدول ورديات التمريض</h1>
+        <p class="sub"><span class="ward-title">القسم الداخلي — الدور الثالث</span> · جدول أسبوعي</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="step">1</span> بيانات الأسبوع</h2>
+    </div>
+    <div class="grid2">
+      <label class="field">
+        <span>اسم القسم</span>
+        <input id="wardName" type="text" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>بداية الأسبوع (السبت)</span>
+        <input id="weekStart" type="date">
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="step">2</span> فريق التمريض</h2>
+      <span class="count" id="nurseCount">11 ممرضة</span>
+    </div>
+    <p class="hint">اكتبي أسماء الممرضات في القسم. تقدر تشيلي أو تضيفي أي حد.</p>
+    <div id="nurseList" class="nurse-list"></div>
+    <button type="button" class="ghost" id="addNurse">+ إضافة ممرضة</button>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="step">3</span> الاحتياج اليومي</h2>
+    </div>
+    <p class="hint">عدد الممرضات المطلوب في كل وردية. لو الجمعة أخف، غيّري أرقامها بس.</p>
+    <div id="demandTable" class="demand"></div>
+    <button type="button" class="ghost" id="sameAll">خلي كل الأيام زي السبت</button>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="step">4</span> قواعد الجدول</h2>
+    </div>
+    <div class="grid2">
+      <label class="field">
+        <span>أقصى ورديات للممرضة في الأسبوع</span>
+        <input id="maxShifts" type="number" min="1" max="7" inputmode="numeric" value="5">
+      </label>
+      <label class="field">
+        <span>أقصى ورديات ليلية في الأسبوع</span>
+        <input id="maxNights" type="number" min="0" max="7" inputmode="numeric" value="3">
+      </label>
+    </div>
+    <ul class="fixed-rules">
+      <li>وردية واحدة بالكتير في اليوم للممرضة.</li>
+      <li>بعد الوردية الليلية راحة إجبارية اليوم اللي بعده.</li>
+      <li>اللي تخلص مسائي مينفعش تبدأ صباحي تاني يوم.</li>
+    </ul>
+  </section>
+
+  <div class="cta">
+    <button type="button" class="primary" id="run">اعمل جدول الأسبوع</button>
+  </div>
+
+  <div id="error" class="alert" hidden></div>
+
+  <section id="results" hidden>
+    <div class="cards" id="summaryCards"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>جدول الأسبوع</h2>
+        <button type="button" class="ghost small" id="print">اطبع الجدول</button>
+      </div>
+      <div class="legend">
+        <span class="lg s1">صباحي</span>
+        <span class="lg s2">مسائي</span>
+        <span class="lg s3">ليلي</span>
+        <span class="lg off">راحة</span>
+      </div>
+      <div id="roster" class="roster"></div>
+    </div>
+
+    <div class="card">
+      <h2>تغطية الورديات</h2>
+      <p class="hint">المكتوب: عدد الممرضات في الوردية / المطلوب.</p>
+      <div id="coverage"></div>
+    </div>
+
+    <div class="card" id="costCard"></div>
+
+    <details class="card model">
+      <summary>الموديل الرياضي والطريقة</summary>
+      <div id="modelBody"></div>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">الجدول محسوب على الاحتياج والقواعد اللي فوق — غيّري أي رقم ودوسي «اعمل جدول الأسبوع» تاني.</div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
